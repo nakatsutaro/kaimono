@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3F0">
+<title>どっちがおトク？</title>
+<style>
+  :root{
+    --bg:#FFF3F0;
+    --card:#FFFFFF;
+    --ink:#4B3A42;
+    --soft:#B79AA3;
+    --line:#F3DDD9;
+    --accent:#F2748B;
+    --accent-weak:#FFE6EB;
+    --win:#3FBF9E;
+    --win-weak:#DFF6EF;
+    --key:#FFFFFF;
+    --radius:20px;
+    --font: "Hiragino Maru Gothic ProN", "ヒラギノ丸ゴ ProN", "Zen Maru Gothic",
+            "Quicksand", "Rounded Mplus 1c", -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+    font-size:16px; overscroll-behavior:none; touch-action:manipulation;
+    display:flex; flex-direction:column;
+  }
+  button{font-family:inherit; color:inherit; border:none; background:none; cursor:pointer;}
+
+  /* ---------- header ---------- */
+  header{
+    flex:0 0 auto; padding:calc(env(safe-area-inset-top) + 10px) 16px 6px;
+    display:flex; align-items:center; gap:10px;
+  }
+  h1{font-size:17px; margin:0; letter-spacing:.04em; font-weight:700;}
+  h1 span{color:var(--accent);}
+  .head-tools{margin-left:auto; display:flex; gap:6px;}
+  .chip{
+    font-size:12px; font-weight:700; padding:7px 11px; border-radius:999px;
+    background:#fff; color:var(--soft); border:1.5px solid var(--line);
+  }
+  .chip.on{background:var(--accent-weak); color:var(--accent); border-color:#FBC6D1;}
+
+  /* ---------- list ---------- */
+  main{
+    flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:6px 12px 14px; display:flex; flex-direction:column; gap:10px;
+  }
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:12px 13px 13px;
+    border:2px solid transparent; box-shadow:0 3px 0 #F6E3E0;
+    position:relative; transition:border-color .18s, transform .18s;
+  }
+  .card.win{border-color:var(--win); box-shadow:0 3px 0 #CDEEE4;}
+  .card.pop{animation:pop .34s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+  .card-top{display:flex; align-items:center; gap:8px; margin-bottom:9px;}
+  .tag{
+    width:26px; height:26px; border-radius:9px; display:grid; place-items:center;
+    font-size:13px; font-weight:800; color:#fff; background:var(--accent); flex:0 0 auto;
+  }
+  .unit-price{
+    margin-left:auto; font-size:13px; color:var(--soft); font-weight:700;
+    display:flex; align-items:baseline; gap:3px;
+  }
+  .unit-price b{font-size:22px; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .card.win .unit-price b{color:var(--win);}
+  .del{
+    width:26px; height:26px; border-radius:50%; color:var(--soft); font-size:15px;
+    line-height:1; background:#FBF1EF;
+  }
+
+  .fields{display:flex; gap:8px;}
+  .field{
+    flex:1 1 0; border-radius:15px; background:#FDF6F4; border:2px solid transparent;
+    padding:8px 10px 7px; text-align:left; min-height:60px; display:block;
+  }
+  .field.active{border-color:var(--accent); background:#fff;}
+  .field .lab{font-size:11px; color:var(--soft); font-weight:700; display:block;}
+  .field .val{
+    font-size:26px; font-weight:700; font-variant-numeric:tabular-nums;
+    line-height:1.15; display:block; letter-spacing:.02em;
+  }
+  .field .val.empty{color:#E3CDD1;}
+  .field.active .val::after{
+    content:""; display:inline-block; width:2px; height:22px; background:var(--accent);
+    margin-left:2px; vertical-align:-3px; animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .bar{height:6px; border-radius:99px; background:#F6EAE8; margin-top:10px; overflow:hidden;}
+  .bar i{display:block; height:100%; border-radius:99px; background:#F7C6CF; transition:width .3s;}
+  .card.win .bar i{background:var(--win);}
+  .note{
+    margin-top:7px; font-size:12.5px; font-weight:700; color:var(--soft);
+    display:flex; align-items:center; gap:6px; min-height:17px;
+  }
+  .badge{
+    background:var(--win-weak); color:var(--win); padding:3px 9px; border-radius:999px;
+    font-size:12px; font-weight:800;
+  }
+  .add{
+    border:2px dashed #F0D2D6; border-radius:var(--radius); padding:12px;
+    color:var(--accent); font-weight:800; font-size:14px; background:#FFFAF9;
+  }
+
+  /* ---------- keypad ---------- */
+  .pad{
+    flex:0 0 auto; background:#FFEDE9; border-top:1.5px solid #FBDDD8;
+    padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);
+  }
+  .quick{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none;}
+  .quick::-webkit-scrollbar{display:none;}
+  .quick button{
+    flex:0 0 auto; background:#fff; border:1.5px solid #FBDDD8; color:var(--accent);
+    font-weight:800; font-size:13px; padding:8px 12px; border-radius:999px;
+  }
+  .quick button.ghost{color:var(--soft); border-color:#F0DEDA;}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .keys button{
+    background:var(--key); border-radius:15px; font-size:25px; font-weight:700;
+    height:54px; box-shadow:0 2px 0 #F0D6D1; display:grid; place-items:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .keys button:active{transform:translateY(2px); box-shadow:none;}
+  .keys .fn{font-size:16px; font-weight:800; background:#FFF6F4; color:var(--soft);}
+  .keys .go{background:var(--accent); color:#fff; box-shadow:0 2px 0 #D9536C; font-size:17px;}
+  .keys .wide{grid-column:span 1;}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(50% ); transform:translate(-50%,0) scale(.9);
+    background:rgba(75,58,66,.94); color:#fff; padding:10px 18px; border-radius:999px;
+    font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0) scale(1);}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>どっちが<span>おトク</span>？</h1>
+  <div class="head-tools">
+    <button class="chip" id="taxBtn">税込</button>
+    <button class="chip" id="per100Btn">100あたり</button>
+  </div>
+</header>
+
+<main id="list"></main>
+
+<div class="pad">
+  <div class="quick">
+    <button data-off="10">10%引き</button>
+    <button data-off="20">20%引き</button>
+    <button data-off="30">30%引き</button>
+    <button data-off="50">半額</button>
+    <button class="ghost" id="undoBtn">↩ もどす</button>
+    <button class="ghost" id="clearBtn">ぜんぶ消す</button>
+  </div>
+  <div class="keys" id="keys">
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="fn" data-k="back">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button class="fn" data-k="clr">C</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button class="fn" data-k="00">00</button>
+    <button data-k="0">0</button><button data-k=".">.</button>
+    <button class="go wide" data-k="next" style="grid-column:span 2">つぎへ</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const NAMES = ["A","B","C","D","E","F"];
+  const COLORS = ["#F2748B","#7FB6E8","#F2A65A","#9B8BD8","#5FBF8C","#E86FAE"];
+
+  let state = {
+    items: [ {q:"",p:""}, {q:"",p:""} ],
+    focus: {i:0, f:"q"},
+    tax: "in",      // in = 税込入力 / out = 税抜入力（10%で換算）
+    per100: false
+  };
+  let history = [];
+
+  const $ = s => document.querySelector(s);
+  const list = $("#list"), toastEl = $("#toast");
+
+  function snapshot(){
+    history.push(JSON.stringify(state));
+    if(history.length > 40) history.shift();
+  }
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=>toastEl.classList.remove("show"), 1100);
+  }
+
+  // 単価（数値 or null）
+  function unit(it){
+    const q = parseFloat(it.q), p = parseFloat(it.p);
+    if(!(q > 0) || !(p >= 0) || it.q === "" || it.p === "") return null;
+    const price = state.tax === "out" ? p * 1.1 : p;
+    return price / q * (state.per100 ? 100 : 1);
+  }
+  function yen(n){
+    if(n === null) return "—";
+    if(n >= 100) return Math.round(n).toLocaleString();
+    return (Math.round(n*10)/10).toString();
+  }
+
+  function render(){
+    const us = state.items.map(unit);
+    const valid = us.filter(v => v !== null);
+    const best = valid.length >= 2 ? Math.min(...valid) : null;
+    const worst = valid.length ? Math.max(...valid) : null;
+
+    list.innerHTML = "";
+    state.items.forEach((it, i) => {
+      const u = us[i];
+      const isWin = best !== null && u !== null && u === best;
+      const card = document.createElement("div");
+      card.className = "card" + (isWin ? " win" : "");
+      card.dataset.i = i;
+
+      const pct = (u !== null && worst) ? Math.max(12, (1 - u/worst) * 100 + 12) : 0;
+      let note = "&nbsp;";
+      if(best !== null && u !== null){
+        if(isWin){
+          note = `<span class="badge">いちばん安い</span>`;
+          const others = us.filter((v,j)=> v!==null && j!==i);
+          if(others.length){
+            const next = Math.min(...others);
+            const diff = next - u;
+            const rate = Math.round(diff / next * 100);
+            if(diff > 0.005) note += `<span>${yen(diff)}円やすい・${rate}%おトク</span>`;
+            else note = `<span class="badge">同じくらい</span>`;
+          }
+        } else {
+          const rate = Math.round((u/best - 1) * 100);
+          note = `<span>${yen(u-best)}円高い（+${rate}%）</span>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="tag" style="background:${COLORS[i%6]}">${NAMES[i]}</div>
+          <div class="unit-price">${state.per100 ? "100あたり" : "1あたり"} <b>${yen(u)}</b>円</div>
+          ${state.items.length > 2 ? `<button class="del" data-del="${i}" aria-label="${NAMES[i]}を消す">✕</button>` : ""}
+        </div>
+        <div class="fields">
+          <button class="field ${isFocus(i,'q')?'active':''}" data-f="q" data-i="${i}">
+            <span class="lab">量（g・ml・個）</span>
+            <span class="val ${it.q?'':'empty'}">${it.q || "0"}</span>
+          </button>
+          <button class="field ${isFocus(i,'p')?'active':''}" data-f="p" data-i="${i}">
+            <span class="lab">値段（円）</span>
+            <span class="val ${it.p?'':'empty'}">${it.p || "0"}</span>
+          </button>
+        </div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="note">${note}</div>`;
+      list.appendChild(card);
+    });
+
+    if(state.items.length < 6){
+      const add = document.createElement("button");
+      add.className = "add"; add.id = "addBtn";
+      add.textContent = "＋ 商品をふやす";
+      list.appendChild(add);
+    }
+    $("#taxBtn").textContent = state.tax === "in" ? "税込" : "税抜→税込";
+    $("#taxBtn").classList.toggle("on", state.tax === "out");
+    $("#per100Btn").classList.toggle("on", state.per100);
+  }
+
+  function isFocus(i,f){ return state.focus.i === i && state.focus.f === f; }
+
+  function popWinner(){
+    const el = list.querySelector(".card.win");
+    if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  }
+
+  // ---- 入力 ----
+  function key(k){
+    const {i,f} = state.focus;
+    const it = state.items[i];
+    if(!it) return;
+    let v = it[f];
+
+    if(k === "back"){ snapshot(); v = v.slice(0,-1); }
+    else if(k === "clr"){ snapshot(); v = ""; }
+    else if(k === "next"){ moveNext(); return; }
+    else if(k === "."){ if(v.includes(".") || v === "") return; snapshot(); v += "."; }
+    else if(k === "00"){ if(v === "") return; snapshot(); v += "00"; }
+    else { snapshot(); v = (v === "0" ? "" : v) + k; }
+
+    if(v.replace(".","").length > 7) return;
+    it[f] = v;
+    render(); popWinner();
+  }
+
+  function moveNext(){
+    let {i,f} = state.focus;
+    if(f === "q"){ f = "p"; }
+    else {
+      i = i + 1; f = "q";
+      if(i >= state.items.length){
+        if(state.items.length < 6 && state.items.every(x => x.q && x.p)){
+          snapshot(); state.items.push({q:"",p:""});
+        } else { i = 0; }
+      }
+    }
+    state.focus = {i,f};
+    render();
+    const el = list.querySelector(".field.active");
+    if(el) el.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+
+  // ---- イベント ----
+  $("#keys").addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]"); if(!b) return;
+    key(b.dataset.k);
+  });
+
+  list.addEventListener("click", e => {
+    const del = e.target.closest("[data-del]");
+    if(del){
+      snapshot();
+      state.items.splice(+del.dataset.del, 1);
+      state.focus = {i:0, f:"q"};
+      render(); return;
+    }
+    const fld = e.target.closest(".field");
+    if(fld){ state.focus = {i:+fld.dataset.i, f:fld.dataset.f}; render(); return; }
+    if(e.target.id === "addBtn"){
+      snapshot();
+      state.items.push({q:"",p:""});
+      state.focus = {i:state.items.length-1, f:"q"};
+      render(); return;
+    }
+  });
+
+  document.querySelector(".quick").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.off){
+      const it = state.items[state.focus.i];
+      const p = parseFloat(it.p);
+      if(!(p > 0)){ toast("先に値段を入れてね"); return; }
+      snapshot();
+      it.p = String(Math.round(p * (1 - b.dataset.off/100)));
+      state.focus = {i:state.focus.i, f:"p"};
+      render(); popWinner();
+      toast(NAMES[state.focus.i] + "を" + b.dataset.off + "%引きにしたよ");
+    }
+    if(b.id === "undoBtn"){
+      if(!history.length){ toast("もどせる操作がないよ"); return; }
+      state = JSON.parse(history.pop());
+      render();
+    }
+    if(b.id === "clearBtn"){
+      snapshot();
+      state.items = state.items.map(()=>({q:"",p:""}));
+      state.focus = {i:0, f:"q"};
+      render(); toast("ぜんぶ消したよ（↩でもどせる）");
+    }
+  });
+
+  $("#taxBtn").addEventListener("click", ()=>{
+    snapshot();
+    state.tax = state.tax === "in" ? "out" : "in";
+    render(); popWinner();
+    toast(state.tax === "in" ? "税込のまま計算するよ" : "税抜で入力→税込10%で比較");
+  });
+  $("#per100Btn").addEventListener("click", ()=>{
+    snapshot(); state.per100 = !state.per100; render();
+    toast(state.per100 ? "100あたりの値段で比較" : "1あたりの値段で比較");
+  });
+
+  // 物理キーボードでも操作可
+  window.addEventListener("keydown", e => {
+    if(/^[0-9]$/.test(e.key)) key(e.key);
+    else if(e.key === "Backspace") key("back");
+    else if(e.key === "Enter" || e.key === "Tab"){ e.preventDefault(); key("next"); }
+    else if(e.key === ".") key(".");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
